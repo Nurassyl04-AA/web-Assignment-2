@@ -2,8 +2,8 @@
 
 **Student:** Adilbek Nurassyl  
 **Group:** SE-2532  
-**Last digit of Student ID:** `[FILL IN]`  
-**Assignment 1 variant:** `[FILL IN AFTER CHECKING THE VARIANTS TABLE]`
+**Last digit of Student ID:** `292524`  
+**Assignment 1 variant:** `Assignment 1 variant: Tasks API (resource: tasks, filter: completed)`
 
 > **Variant check before submission:** this working implementation currently uses the example resource `tasks`, with fields `title`, `description`, `completed`, and the filter `completed`. The Assignment 2 brief says these must match the student's Assignment 1 variant. The exact Assignment 1 variant table and API specification were not present in the available materials, so confirm this resource/schema/filter before submitting. If your variant is different, update the resource, model validation, sample JSON data, routes, Postman URLs and this README together.
 
