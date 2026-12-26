@@ -1,0 +1,32 @@
+[
+  {
+    "id": "task-1",
+    "title": "Review JavaScript basics",
+    "description": "Revise arrays, objects, functions and promises.",
+    "completed": true
+  },
+  {
+    "id": "task-2",
+    "title": "Practice Express routing",
+    "description": "Create routes for GET, POST, PUT, PATCH and DELETE.",
+    "completed": false
+  },
+  {
+    "id": "task-3",
+    "title": "Build MVC structure",
+    "description": "Separate routes, controllers, models and middleware.",
+    "completed": false
+  },
+  {
+    "id": "task-4",
+    "title": "Test API in Postman",
+    "description": "Check successful requests and error responses.",
+    "completed": true
+  },
+  {
+    "id": "task-5",
+    "title": "Prepare project README",
+    "description": "Document setup, endpoints and application architecture.",
+    "completed": false
+  }
+]

@@ -1,0 +1,266 @@
+{
+  "info": {
+    "_postman_id": "9f6c3dd5-62d3-46f0-a933-9ce2d8f223a2",
+    "name": "Assignment 2 - Tasks API",
+    "description": "Express 5 CRUD API requests and the five required error cases. Start the server before running the collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "taskId", "value": "task-1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "API Endpoints",
+      "item": [
+        {
+          "name": "Get API Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('API info is returned', function () { pm.expect(pm.response.json()).to.have.property('endpoints'); });",
+              "pm.test('Request ID header exists', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.be.a('string'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Get All Tasks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tasks"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response has count and data array', function () { var body = pm.response.json(); pm.expect(body.count).to.eql(body.data.length); pm.expect(body.data).to.be.an('array'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Filter Tasks - completed=true",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tasks?completed=true"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Every returned task is completed', function () { pm.response.json().data.forEach(function (task) { pm.expect(task.completed).to.eql(true); }); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Get Task by ID (initial sample)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tasks/task-1"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('One task is returned', function () { pm.expect(pm.response.json().data).to.have.property('id', 'task-1'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Prepare for the defense\",\n  \"description\": \"Review MVC, routing and middleware.\",\n  \"completed\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/tasks"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Location header exists', function () { pm.expect(pm.response.headers.get('Location')).to.include('/api/tasks/'); });",
+              "pm.test('Created task ID is saved', function () { var task = pm.response.json().data; pm.expect(task.id).to.be.a('string'); pm.collectionVariables.set('taskId', task.id); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Get Created Task",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returned ID matches taskId', function () { pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get('taskId')); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Replace Task (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Prepare for the oral defense\",\n  \"description\": \"Explain how the request moves through the MVC layers.\",\n  \"completed\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Title was replaced', function () { pm.expect(pm.response.json().data.title).to.eql('Prepare for the oral defense'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Partially Update Task (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Completed flag was updated', function () { pm.expect(pm.response.json().data.completed).to.eql(true); });"
+            ]}
+          }]
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 204', function () { pm.response.to.have.status(204); });",
+              "pm.test('Response body is empty', function () { pm.expect(pm.response.text()).to.eql(''); });"
+            ]}
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Required Error Cases",
+      "item": [
+        {
+          "name": "1 - Invalid JSON (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Missing closing brace\"\n",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/tasks"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Invalid JSON message is returned', function () { pm.expect(pm.response.json().error.message).to.eql('Invalid JSON in request body'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "2 - Validation Error (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/tasks"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Validation details are returned', function () { pm.expect(pm.response.json().error.details).to.be.an('array').that.is.not.empty; });"
+            ]}
+          }]
+        },
+        {
+          "name": "3 - Record Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tasks/does-not-exist"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Task not found message is returned', function () { pm.expect(pm.response.json().error.message).to.eql('Task not found'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "4 - Unsupported Method (405 + Allow)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/tasks"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 405', function () { pm.response.to.have.status(405); });",
+              "pm.test('Allow header lists supported methods', function () { pm.expect(pm.response.headers.get('Allow')).to.eql('GET, POST'); });"
+            ]}
+          }]
+        },
+        {
+          "name": "5 - Unknown Path (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/unknown-resource"
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Route not found message is returned', function () { pm.expect(pm.response.json().error.message).to.eql('Route not found'); });"
+            ]}
+          }]
+        }
+      ]
+    }
+  ]
+}
